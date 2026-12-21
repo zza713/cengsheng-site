@@ -42,3 +42,47 @@ if (rail) {
   addEventListener('resize',update)
   update()
 }
+
+const lab = $('#demo')
+if (lab) {
+  const buttons = lab.querySelectorAll('.switch button')
+  const play = $('.play')
+  function pause(stop) {
+    lab.classList.toggle('paused', stop)
+    play.textContent = stop ? '▶' : 'Ⅱ'
+    play.setAttribute('aria-label',stop ? '播放动画' : '暂停动画')
+  }
+  pause(reduced.matches)
+  play.onclick = () => pause(!lab.classList.contains('paused'))
+  reduced.addEventListener('change', () => pause(reduced.matches))
+  buttons.forEach((button,i) => button.onclick = () => {
+    lab.classList.toggle('gas',i === 1)
+    buttons.forEach((b,j) => {
+      b.setAttribute('aria-pressed',String(i === j))
+      $('.script').children[j].hidden = i !== j
+    })
+  })
+  const progress = () => {
+    const ratio = (rail.scrollLeft+rail.clientWidth)/rail.scrollWidth
+    $('.track i').style.transform = 'scaleX('+ratio+')'
+  }
+  rail.addEventListener('scroll',progress)
+  addEventListener('resize',progress)
+  progress()
+  if ('IntersectionObserver' in window && !reduced.matches) {
+    const counter = new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting) return
+      counter.disconnect()
+      for (const number of document.querySelectorAll('.stats strong')) {
+        const total = Number(number.textContent), start = performance.now()
+        function frame(now) {
+          const t = Math.min(1,Math.max(0,(now-start)/850))
+          number.textContent = Math.round(total*(1-(1-t)**3))
+          if (t < 1) requestAnimationFrame(frame)
+        }
+        requestAnimationFrame(frame)
+      }
+    })
+    counter.observe($('.stats'))
+  }
+}
