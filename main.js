@@ -138,3 +138,21 @@ if (lab) {
     counter.observe($('.stats'))
   }
 }
+
+const demo=document.querySelector('#demo')
+if(demo){
+ const cards=[...demo.querySelectorAll('.script>div')]
+ const buttons=demo.querySelectorAll('.steps button')
+ const output=demo.querySelector('.steps output')
+ let current=0
+ function show(index){
+  current=(index+cards.length)%cards.length
+  cards.forEach((card,i)=>card.hidden=i!==current)
+  const gas=current===1
+  demo.classList.toggle('gas',gas)
+  demo.querySelectorAll('.switch button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===Number(gas))))
+  output.textContent=(current+1)+' / '+cards.length
+ }
+ buttons[0].onclick=()=>show(current-1)
+ buttons[1].onclick=()=>show(current+1)
+}
